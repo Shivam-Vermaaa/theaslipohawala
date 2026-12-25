@@ -1,0 +1,178 @@
+/*
+ * The first screen. Positions are Figma coordinates multiplied by --u.
+ * Phones use the 390 px artboard, everything wider uses the 1440 px one.
+ */
+.hero {
+  position: relative;
+  overflow: clip;
+  background: var(--color-cream);
+}
+
+.sun {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * 110);
+  width: calc(var(--u) * 820);
+  aspect-ratio: 1;
+  margin-left: calc(var(--u) * -410);
+  border-radius: 50%;
+  background: var(--color-haldi);
+  animation: rise 0.8s var(--ease-settle) both;
+}
+
+.stage {
+  position: relative;
+  max-width: 1600px;
+  margin-inline: auto;
+  height: calc(var(--u) * 520);
+}
+
+.lead {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--u) * 64);
+  left: calc(var(--u) * 24);
+  font-size: calc(var(--u) * 36);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.giant {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * 92);
+  left: calc(var(--u) * 18);
+  font-size: calc(var(--u) * 152);
+  line-height: 0.82;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+}
+
+.steam {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--u) * 60);
+  left: calc(var(--u) * 100);
+  width: calc(var(--u) * 190);
+  max-width: none;
+  height: calc(var(--u) * 200);
+  opacity: 0.75;
+  object-fit: cover;
+}
+
+.bowl {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--u) * 176);
+  left: calc(var(--u) * -95);
+  width: calc(var(--u) * 580);
+  max-width: none;
+  height: auto;
+  animation: settle 0.6s 0.15s var(--ease-settle) both;
+}
+
+.garnish {
+  display: none;
+}
+
+.copy {
+  position: relative;
+  z-index: 4;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(120px);
+  }
+}
+
+/* Moves only, never fades: the bowl is the largest paint and must count straight away. */
+@keyframes settle {
+  from {
+    transform: translateY(40px);
+  }
+}
+
+@keyframes drift {
+  50% {
+    transform: translateY(var(--drift, -8px));
+  }
+}
+
+@media (width >= 48rem) {
+  .sun {
+    top: calc(var(--u) * 64);
+    width: calc(var(--u) * 1400);
+    margin-left: calc(var(--u) * -700);
+  }
+
+  .stage {
+    height: calc(var(--u) * 872);
+  }
+
+  .lead {
+    top: calc(var(--u) * 4);
+    left: calc(var(--u) * 64);
+    font-size: calc(var(--u) * 104);
+    line-height: 0.96;
+  }
+
+  .giant {
+    top: calc(var(--u) * 108);
+    left: calc(var(--u) * 56);
+    font-size: calc(var(--u) * 520);
+    line-height: 0.8;
+  }
+
+  .steam {
+    top: calc(var(--u) * 20);
+    left: calc(var(--u) * 500);
+    width: calc(var(--u) * 440);
+    height: calc(var(--u) * 420);
+  }
+
+  .bowl {
+    top: calc(var(--u) * 326);
+    left: calc(var(--u) * 240);
+    width: calc(var(--u) * 960);
+  }
+
+  .garnish {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    top: calc(var(--u) * var(--y));
+    left: calc(var(--u) * var(--x));
+    width: calc(var(--u) * var(--size));
+    height: auto;
+    rotate: var(--turn, 0deg);
+    translate: calc(var(--px, 0) * var(--depth) * 1px) calc(var(--py, 0) * var(--depth) * 1px);
+    transition: translate 0.7s ease-out;
+    animation: drift 6s ease-in-out infinite;
+    animation-delay: var(--wait, 0s);
+  }
+}
+
+/* Tablets and small laptops: the status pill gets its own row, because the headline fills the width. */
+@media (48rem <= width < 80rem) {
+  .stage {
+    margin-top: 56px;
+  }
+
+  .sun {
+    margin-top: 56px;
+  }
+}
+
+@media (width >= 80rem) {
+  .copy {
+    position: absolute;
+    inset: 0;
+  }
+}

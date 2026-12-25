@@ -1,0 +1,284 @@
+/*
+ * Three stages of one bowl. As drawn, each stage has its own sun and bowl.
+ * With motion on (large screens only) those hide, and a sticky layer carries a
+ * single sun and bowl through all three. The page itself always scrolls normally.
+ */
+.story {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--color-coriander);
+}
+
+.stage {
+  position: relative;
+  min-height: calc(var(--u) * 760);
+  overflow: clip;
+}
+
+.steamed {
+  background: var(--color-warm);
+}
+.ghee {
+  background: var(--color-haldi-light);
+}
+.tadka {
+  background: var(--color-haldi);
+}
+
+.sun {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.steamed .sun {
+  top: calc(var(--u) * 490);
+  width: calc(var(--u) * 420);
+  background: var(--color-haldi-light);
+  opacity: 0.55;
+}
+
+.ghee .sun {
+  top: calc(var(--u) * 230);
+  width: calc(var(--u) * 620);
+  background: var(--color-haldi);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--u) * 48) calc(var(--u) * 22) 0;
+}
+
+.steamed .title {
+  padding-top: calc(var(--u) * 16);
+}
+
+/* The ghee falls behind the letters, so every word stays readable. */
+.ghee .title {
+  z-index: 3;
+}
+
+.word {
+  display: block;
+}
+
+.kicker {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--u) * 48) calc(var(--u) * 24) 0;
+}
+
+.bowl {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--u) * 48);
+  width: calc(var(--u) * 440);
+  max-width: none;
+  height: auto;
+  translate: -50% 0;
+}
+
+.tadka .bowl {
+  bottom: calc(var(--u) * 81);
+  width: calc(var(--u) * 500);
+}
+
+.ghee .bowl {
+  bottom: calc(var(--u) * 100);
+}
+
+.steam {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--u) * 330);
+  width: calc(var(--u) * 220);
+  max-width: none;
+  height: calc(var(--u) * 250);
+  opacity: 0.9;
+  object-fit: cover;
+}
+
+.copy {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--u) * 28);
+  left: calc(var(--u) * 24);
+  right: calc(var(--u) * 24);
+  color: var(--color-ink);
+}
+
+.pinned {
+  display: none;
+}
+
+/* Tablets keep the stacked words but on the wide artboard, where 1u is smaller. */
+@media (48rem <= width < 64rem) {
+  .story {
+    --u: calc(100vw / 620);
+  }
+}
+
+@media (width >= 64rem) {
+  .stage {
+    min-height: calc(var(--u) * 960);
+    max-width: none;
+  }
+
+  .inner {
+    position: absolute;
+    inset: 0;
+    max-width: 1600px;
+    margin-inline: auto;
+  }
+
+  .steamed .sun {
+    top: calc(var(--u) * 520);
+    width: calc(var(--u) * 760);
+  }
+
+  .ghee .sun {
+    top: calc(var(--u) * 200);
+    width: calc(var(--u) * 880);
+  }
+
+  .kicker {
+    padding: calc(var(--u) * 64) calc(var(--u) * 64) 0;
+  }
+
+  .title,
+  .steamed .title {
+    padding: calc(var(--u) * 64) calc(var(--u) * 56) 0;
+  }
+
+  .steamed .title {
+    padding-top: calc(var(--u) * 20);
+  }
+
+  .word {
+    display: inline;
+  }
+
+  .line {
+    display: block;
+  }
+
+  .line + .line {
+    text-align: right;
+  }
+
+  .ghee .title {
+    padding-top: calc(var(--u) * 150);
+    font-size: calc(var(--u) * 184);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .bowl,
+  .ghee .bowl {
+    bottom: calc(var(--u) * 30);
+    width: calc(var(--u) * 660);
+  }
+
+  .tadka .bowl {
+    bottom: calc(var(--u) * -18);
+    width: calc(var(--u) * 780);
+  }
+
+  .steam {
+    bottom: calc(var(--u) * 430);
+    width: calc(var(--u) * 360);
+    height: calc(var(--u) * 380);
+  }
+
+  .copy {
+    left: calc(var(--u) * 64);
+    right: auto;
+    bottom: calc(var(--u) * 130);
+    width: 16rem;
+  }
+
+  .ghee .copy {
+    left: auto;
+    right: calc(var(--u) * 48);
+    width: 15rem;
+  }
+
+  .tadka .copy {
+    width: min(21rem, calc(var(--u) * 344));
+  }
+
+  /* ---- motion on ---- */
+  .story[data-motion="on"] .stage {
+    background: none;
+    overflow: visible;
+  }
+
+  .story[data-motion="on"] .stage :is(.sun, .bowl, .steam) {
+    visibility: hidden;
+  }
+
+  .story[data-motion="on"] .pinned {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .backdrop {
+    z-index: 0;
+  }
+
+  .foreground {
+    z-index: 2;
+  }
+
+  .viewport {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .backdrop .viewport {
+    background: var(--color-warm);
+  }
+
+  .risingSun {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--u) * -340);
+    width: calc(var(--u) * 760);
+    aspect-ratio: 1;
+    margin-left: calc(var(--u) * -380);
+    border-radius: 50%;
+    background: #fde39b;
+    will-change: transform;
+  }
+
+  .pinnedBowl {
+    position: absolute;
+    left: 50%;
+    bottom: 2svh;
+    width: calc(var(--u) * 660);
+    max-width: none;
+    height: auto;
+    translate: -50% 0;
+  }
+
+  .pinnedSteam {
+    position: absolute;
+    left: 50%;
+    bottom: calc(2svh + var(--u) * 400);
+    width: calc(var(--u) * 360);
+    max-width: none;
+    height: calc(var(--u) * 380);
+    object-fit: cover;
+    translate: -50% 0;
+  }
+}

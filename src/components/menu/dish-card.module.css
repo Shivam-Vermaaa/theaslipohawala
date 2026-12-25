@@ -1,0 +1,47 @@
+/* Tilt and flip. Both faces share one grid cell, so flipping never changes the layout. */
+.scene {
+  perspective: 1200px;
+}
+
+.flipper {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.5s var(--ease-settle);
+  transition-delay: var(--flip-delay, 0ms);
+}
+
+.flipper[data-flipped="true"] {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(180deg + var(--tilt-y, 0deg)));
+}
+
+.face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.dish {
+  transform: translateZ(40px);
+}
+
+/* Reduced motion: a plain swap instead of a turn. */
+@media (prefers-reduced-motion: reduce) {
+  .flipper,
+  .flipper[data-flipped="true"],
+  .back,
+  .dish {
+    transform: none;
+  }
+
+  .flipper[data-flipped="true"] .front,
+  .flipper[data-flipped="false"] .back {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,45 @@
+import "./globals.css";
+
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
+import { SiteShell } from "@/components/layout/site-shell";
+import { JsonLd } from "@/components/seo/json-ld";
+import { hero } from "@/data/content";
+import { shop, SITE_URL } from "@/data/shop";
+import { restaurantSchema } from "@/lib/structured-data";
+
+import { fontVariables } from "./fonts";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${shop.name} | Desi Ghee Indori Poha in Kanpur`,
+    template: `%s | ${shop.name}`,
+  },
+  description: hero.subheadline,
+  applicationName: shop.name,
+  openGraph: {
+    type: "website",
+    siteName: shop.name,
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fffdf7",
+  colorScheme: "light",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en-IN" className={fontVariables}>
+      <body className="antialiased">
+        <SiteShell>{children}</SiteShell>
+        <JsonLd data={restaurantSchema()} />
+      </body>
+    </html>
+  );
+}
