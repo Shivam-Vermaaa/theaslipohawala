@@ -28,15 +28,32 @@ Before the first `test:e2e`, run `npm run build` and `npx playwright install chr
 
 Fill in `.env.local` (and the same variables in your host's settings):
 
-- `NEXT_PUBLIC_SITE_URL`
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`
 - `NEXT_PUBLIC_PHONE_NUMBER`
 - `NEXT_PUBLIC_MAPS_URL`
 - `NEXT_PUBLIC_MAPS_EMBED_URL` (optional, adds a map that loads on click)
 - `NEXT_PUBLIC_STREET_ADDRESS`
 
+Optional, for search engines: `NEXT_PUBLIC_POSTAL_CODE`, `NEXT_PUBLIC_COORDINATES`,
+`NEXT_PUBLIC_PROFILE_URLS`, `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION`.
+`NEXT_PUBLIC_SITE_URL` is only needed if the site moves away from `https://theaslipohawala.in`.
+
 Until a contact detail is set, its button is disabled or leads to the pre-order form. A value in
 the wrong format stops the build. These values are built into the pages, so rebuild after a change.
+
+## Search engines and AI bots
+
+| Address        | Made by                      | What it is for                                     |
+| -------------- | ---------------------------- | -------------------------------------------------- |
+| `/robots.txt`  | `src/app/robots.ts`          | Which bots may read the site. All are welcome      |
+| `/sitemap.xml` | `src/app/sitemap.ts`         | List of pages and dish photos for search engines   |
+| `/llms.txt`    | `src/app/llms.txt/route.ts`  | The shop, menu and FAQ as plain text for AI agents |
+| JSON-LD tags   | `src/lib/structured-data.ts` | Site name, restaurant, menu and FAQ for machines   |
+
+They are all built from `src/data/`, so a changed price or timing reaches them on the next deploy.
+After the first deploy, verify the domain in Google Search Console, submit `sitemap.xml` there, and
+request indexing of the home page. `e2e/seo.spec.ts` fails if any of these stop pointing at the
+live domain.
 
 ## Where things are
 

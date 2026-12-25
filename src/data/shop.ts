@@ -16,17 +16,28 @@ function optional(name: string, value: string | undefined, pattern: RegExp): str
 const E164 = /^\+\d{10,15}$/;
 const HTTPS_URL = /^https:\/\/\S+$/;
 const MAPS_EMBED = /^https:\/\/www\.google\.com\/maps\/embed\S+$/;
-const ORIGIN = /^https?:\/\/[^\s/]+$/;
+const HTTPS_ORIGIN = /^https:\/\/[^\s/]+$/;
+const POSTAL_CODE = /^\d{6}$/;
+/** "latitude,longitude" with at least the 5 decimals Google asks for. */
+const COORDINATES = /^-?\d{1,2}\.\d{5,},-?\d{1,3}\.\d{5,}$/;
+const HTTPS_URL_LIST = /^https:\/\/[^\s,]+(,\s*https:\/\/[^\s,]+)*$/;
 
+/**
+ * Canonical tags, the sitemap and robots.txt are built from this. It defaults to the live domain,
+ * never localhost: a missing setting once told Google that the real pages were on localhost.
+ */
 export const SITE_URL =
-  optional("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL, ORIGIN) ??
-  "http://localhost:3000";
+  optional("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL, HTTPS_ORIGIN) ??
+  "https://theaslipohawala.in";
 
 export const shop = {
   name: "The Asli Poha Wala",
+  /** Other ways people type the name into a search box. */
+  otherNames: ["Asli Poha Wala", "The Asli Pohawala", "theaslipohawala", "द असली पोहा वाला"],
   tagline: "Asli Indori Swad, Shuddh Desi Ghee Ka Tadka!",
   taglineHindi: "हर सुबह का असली स्वाद",
   city: "Kanpur",
+  region: "Uttar Pradesh",
   country: "IN",
   opensAt: 7,
   closesAt: 21,
@@ -42,4 +53,15 @@ export const shop = {
     MAPS_EMBED,
   ),
   streetAddress: process.env.NEXT_PUBLIC_STREET_ADDRESS?.trim() || null,
+  postalCode: optional("NEXT_PUBLIC_POSTAL_CODE", process.env.NEXT_PUBLIC_POSTAL_CODE, POSTAL_CODE),
+  coordinates: optional(
+    "NEXT_PUBLIC_COORDINATES",
+    process.env.NEXT_PUBLIC_COORDINATES,
+    COORDINATES,
+  ),
+  profileUrls: optional(
+    "NEXT_PUBLIC_PROFILE_URLS",
+    process.env.NEXT_PUBLIC_PROFILE_URLS,
+    HTTPS_URL_LIST,
+  )?.split(/,\s*/),
 } as const;

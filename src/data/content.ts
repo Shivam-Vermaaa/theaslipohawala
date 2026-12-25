@@ -85,6 +85,11 @@ export const visit = {
 } as const;
 
 export const faqs = [
+  {
+    question: "What is The Asli Poha Wala?",
+    answer:
+      "The Asli Poha Wala is a pure veg poha outlet in Kanpur, right in front of the park gate. We serve Indori, kadhi, sambhar and cheese corn poha made with 100% pure desi ghee, with plates starting at ₹30.",
+  },
   { question: "What are your timings?", answer: "Open Daily: 7:00 AM – 9:00 PM" },
   { question: "Is everything pure veg?", answer: "Yes. All 5 dishes on the menu are vegetarian." },
   {

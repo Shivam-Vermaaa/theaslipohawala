@@ -9,7 +9,7 @@ import { Personas } from "@/components/sections/personas";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TadkaStory } from "@/components/story/tadka-story";
 import { VisitSection } from "@/components/visit/visit-section";
-import { faqSchema, menuSchema } from "@/lib/structured-data";
+import { faqSchema, menuSchema, websiteSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -24,6 +24,7 @@ export default function HomePage() {
       <MorningMacros id="macros" />
       <VisitSection id="visit" formId="pre-order" />
       <Faq id="faq" />
+      <JsonLd data={websiteSchema()} />
       <JsonLd data={menuSchema()} />
       <JsonLd data={faqSchema()} />
     </>
