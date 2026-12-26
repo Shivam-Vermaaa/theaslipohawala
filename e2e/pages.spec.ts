@@ -3,10 +3,15 @@ import { expect, test } from "@playwright/test";
 
 const routes = ["/", "/menu", "/fitness-fuel", "/offers", "/visit-us"];
 
+// Nothing is sent from these pages, so they run with the service worker, as for a visitor.
+test.use({ serviceWorkers: "allow" });
+
 for (const route of routes) {
   test(`${route} loads cleanly and passes WCAG 2.2 AA checks`, async ({ page }) => {
     const problems: string[] = [];
     page.on("console", (message) => {
+      // Next.js downloads styles of linked pages early. On a slow machine Chrome remarks on that.
+      if (message.text().includes("was preloaded using link preload but not used")) return;
       if (["error", "warning"].includes(message.type())) problems.push(message.text());
     });
     page.on("pageerror", (error) => problems.push(error.message));

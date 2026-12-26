@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
+    // A service worker can hide requests from page.route, which keeps test orders from being sent.
+    serviceWorkers: "block",
     // Set CHROME_PATH to use a browser that is already installed.
     launchOptions: { executablePath: process.env.CHROME_PATH },
   },

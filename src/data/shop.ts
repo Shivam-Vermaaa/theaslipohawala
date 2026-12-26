@@ -33,6 +33,8 @@ export const SITE_URL =
 
 export const shop = {
   name: "The Asli Poha Wala",
+  /** Under the app icon, where phones cut off longer names. */
+  shortName: "Asli Poha",
   /** Other ways people type the name into a search box. */
   otherNames: ["Asli Poha Wala", "The Asli Pohawala", "theaslipohawala", "द असली पोहा वाला"],
   tagline: "Asli Indori Swad, Shuddh Desi Ghee Ka Tadka!",

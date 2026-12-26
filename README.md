@@ -56,6 +56,15 @@ After the first deploy, verify the domain in Google Search Console, submit `site
 request indexing of the home page. `e2e/seo.spec.ts` fails if any of these stop pointing at the
 live domain.
 
+## Install as an app
+
+Visitors can install the site (`src/app/manifest.ts`, icons in `public/icons/`). The install card
+(`src/components/pwa/install-card.tsx`) appears when the browser says the site can be installed. On
+iPhones it explains "Add to Home Screen" after 30 seconds. Once closed, it stays away for 30 days.
+
+The service worker (`src/app/sw.js/route.ts`) stores nothing. It only shows an offline page when
+there is no internet, so prices are never out of date.
+
 ## Where things are
 
 ```
@@ -69,6 +78,7 @@ src/
     story/        Live tadka scroll story
     visit/        Location and pre-order form
     sections/     Personas, offers, macros, FAQ
+    pwa/          Install card
     ui/, seo/     Buttons, structured data
   data/           All copy, dishes, prices and shop details. Edit text here
   lib/            Logic with unit tests: opening hours, form checks, contact links

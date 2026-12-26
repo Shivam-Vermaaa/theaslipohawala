@@ -4,9 +4,11 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { SiteShell } from "@/components/layout/site-shell";
+import { InstallCard } from "@/components/pwa/install-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { hero } from "@/data/content";
 import { shop, SITE_URL } from "@/data/shop";
+import { catchInstallEvent } from "@/lib/install";
 import { restaurantSchema } from "@/lib/structured-data";
 
 import { fontVariables } from "./fonts";
@@ -44,7 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={fontVariables}>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: catchInstallEvent }} />
         <SiteShell>{children}</SiteShell>
+        <InstallCard />
         <JsonLd data={restaurantSchema()} />
       </body>
     </html>
