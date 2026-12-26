@@ -32,7 +32,19 @@ export function SiteFooter() {
             </ul>
           </nav>
           <p className="mt-4 type-body lg:mt-6">Open Daily: {shop.hoursLabel}</p>
-          <p className="mt-4 type-caption lg:mt-[calc(var(--u)*72)] lg:pb-10">© 2026 {shop.name}</p>
+          <p className="mt-4 type-caption lg:mt-[calc(var(--u)*72)]">© 2026 {shop.name}</p>
+          <p className="mt-1 type-caption lg:pb-10">
+            Designed and built by{" "}
+            <a
+              href="https://shivam-vermaaa.github.io/"
+              target="_blank"
+              rel="noopener"
+              className="underline underline-offset-4"
+            >
+              Shivam Verma
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
         </div>
 
         <div
