@@ -2,6 +2,7 @@ export type AnalyticsEvent =
   | "whatsapp_order_click"
   | "google_maps_directions_click"
   | "call_click"
+  | "email_click"
   | "fitness_mode_toggle"
   | "3d_card_flip";
 

@@ -3,8 +3,10 @@ import Image from "next/image";
 import park from "@/assets/images/park-gate.webp";
 import { ContactButton } from "@/components/ui/contact-button";
 import type { SectionProps } from "@/components/ui/section";
+import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { visit } from "@/data/content";
 import { shop } from "@/data/shop";
+import { emailUrl } from "@/lib/contact";
 
 import { MapFacade } from "./map-facade";
 import { PreOrderForm } from "./pre-order-form";
@@ -52,6 +54,16 @@ export function VisitSection({
               Buttons with a dashed outline switch on once the shop adds its contact details.
             </p>
           )}
+          <p className="mt-3 type-body">
+            Email:{" "}
+            <TrackedAnchor
+              href={emailUrl()}
+              event="email_click"
+              className="inline-block py-1.5 underline underline-offset-4"
+            >
+              {shop.email}
+            </TrackedAnchor>
+          </p>
         </div>
 
         <PreOrderForm id={formId} />

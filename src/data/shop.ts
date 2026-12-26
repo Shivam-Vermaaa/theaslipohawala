@@ -1,5 +1,5 @@
 /**
- * Everything about the outlet itself. Contact details come from the environment
+ * Everything about the outlet itself. Contact details except the email come from the environment
  * (see .env.example): a missing value turns the matching action off, so the site
  * never shows a made-up number, address or link.
  */
@@ -14,6 +14,7 @@ function optional(name: string, value: string | undefined, pattern: RegExp): str
 }
 
 const E164 = /^\+\d{10,15}$/;
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const HTTPS_URL = /^https:\/\/\S+$/;
 const MAPS_EMBED = /^https:\/\/www\.google\.com\/maps\/embed\S+$/;
 const HTTPS_ORIGIN = /^https:\/\/[^\s/]+$/;
@@ -45,7 +46,10 @@ export const shop = {
   /** India has a single time zone and no daylight saving. */
   timeZone: "Asia/Kolkata",
   phone: optional("NEXT_PUBLIC_PHONE_NUMBER", process.env.NEXT_PUBLIC_PHONE_NUMBER, E164),
+  email: "theaslipohawala@gmail.com",
   whatsapp: optional("NEXT_PUBLIC_WHATSAPP_NUMBER", process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, E164),
+  /** Sends pre-orders to the inbox this key was created for. Safe to be public. */
+  web3formsKey: optional("NEXT_PUBLIC_WEB3FORMS_KEY", process.env.NEXT_PUBLIC_WEB3FORMS_KEY, UUID),
   mapsUrl: optional("NEXT_PUBLIC_MAPS_URL", process.env.NEXT_PUBLIC_MAPS_URL, HTTPS_URL),
   mapsEmbedUrl: optional(
     "NEXT_PUBLIC_MAPS_EMBED_URL",

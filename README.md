@@ -30,6 +30,7 @@ Fill in `.env.local` (and the same variables in your host's settings):
 
 - `NEXT_PUBLIC_WHATSAPP_NUMBER`
 - `NEXT_PUBLIC_PHONE_NUMBER`
+- `NEXT_PUBLIC_WEB3FORMS_KEY` (emails pre-orders to the inbox the key was created for)
 - `NEXT_PUBLIC_MAPS_URL`
 - `NEXT_PUBLIC_MAPS_EMBED_URL` (optional, adds a map that loads on click)
 - `NEXT_PUBLIC_STREET_ADDRESS`
@@ -80,6 +81,10 @@ e2e/              Browser tests
 - One Figma pixel is the CSS variable `--u`, so large compositions scale with the screen. Body text
   uses `rem` and follows the visitor's font size.
 - GSAP is downloaded only when an animated section is near, and never with reduced motion on.
-- The pre-order form checks the details in the browser. It does not send, store or charge anything.
+- The pre-order form checks the details in the browser, then emails the order to the shop through
+  [Web3Forms](https://web3forms.com). Without `NEXT_PUBLIC_WEB3FORMS_KEY` it sends nothing. It never
+  charges anything.
+- The browser tests block Web3Forms, so they never email a real order. To test sending, build with
+  any key in the right format in `.env.local`.
 - `src/lib/analytics.ts` pushes events to `window.dataLayer` if you add a tag manager. Until then
   nothing is collected.

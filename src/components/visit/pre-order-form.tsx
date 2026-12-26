@@ -4,16 +4,21 @@ import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from "r
 
 import { buttonStyles } from "@/components/ui/button-styles";
 import { ContactButton } from "@/components/ui/contact-button";
+import { TrackedAnchor } from "@/components/ui/tracked-anchor";
 import { dishes, formatPrice } from "@/data/menu";
-import { getContactHref } from "@/lib/contact";
+import { shop } from "@/data/shop";
+import { emailUrl, getContactHref } from "@/lib/contact";
 import {
   fieldLabels,
   initialValues,
   MAX_PLATES,
   orderMessage,
+  pickupDays,
+  pickupLabel,
   pickupTimes,
   type PreOrderField,
   type PreOrderValues,
+  sendPreOrder,
   validatePreOrder,
 } from "@/lib/pre-order";
 
@@ -21,19 +26,25 @@ import { controlStyles, type FieldStatus, FormField, messageId, SelectChevron } 
 
 const quantities = Array.from({ length: MAX_PLATES }, (_, index) => String(index + 1));
 
+/** "accepted": the details are fine, but there is no Web3Forms key, so nothing was sent. */
+type OrderStatus = "editing" | "sending" | "failed" | "sent" | "accepted";
+
 /**
- * Checks the details in the browser only. Nothing is sent, stored or charged:
- * the visitor confirms the order themselves on WhatsApp.
+ * Emails the order to the shop when NEXT_PUBLIC_WEB3FORMS_KEY is set. Without it the details are
+ * only checked in the browser, and the visitor orders on WhatsApp themselves.
  */
 export function PreOrderForm({ id }: { id: string }) {
   const fieldId = (field: PreOrderField) => `${id}-${field}`;
   const [values, setValues] = useState<PreOrderValues>(initialValues);
   const [checked, setChecked] = useState<ReadonlySet<PreOrderField>>(new Set());
   const [attempts, setAttempts] = useState(0);
-  const [accepted, setAccepted] = useState(false);
+  const [status, setStatus] = useState<OrderStatus>("editing");
+  /** When the visitor last pressed Pre-Order. Decides which times have passed and the date. */
+  const [submittedAt, setSubmittedAt] = useState<Date | null>(null);
   const summary = useRef<HTMLDivElement>(null);
+  const failure = useRef<HTMLDivElement>(null);
 
-  const errors = validatePreOrder(values);
+  const errors = validatePreOrder(values, submittedAt);
   const visibleErrors = (Object.keys(errors) as PreOrderField[]).filter((field) =>
     checked.has(field),
   );
@@ -44,7 +55,13 @@ export function PreOrderForm({ id }: { id: string }) {
     if (attempts > 0) summary.current?.focus();
   }, [attempts]);
 
+  useEffect(() => {
+    if (status === "failed") failure.current?.focus();
+  }, [status]);
+
   function update(field: PreOrderField, value: string) {
+    // The email already has the old value, so the thank-you message would be wrong.
+    if (status === "sending") return;
     setValues((current) => ({ ...current, [field]: value }));
   }
 
@@ -52,17 +69,35 @@ export function PreOrderForm({ id }: { id: string }) {
     if (values[field]) setChecked((current) => new Set(current).add(field));
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (Object.keys(errors).length === 0) {
-      setAccepted(true);
+    const now = new Date();
+    setSubmittedAt(now);
+    if (Object.keys(validatePreOrder(values, now)).length > 0) {
+      setStatus("editing");
+      setChecked(new Set(Object.keys(values) as PreOrderField[]));
+      setAttempts((count) => count + 1);
       return;
     }
-    setChecked(new Set(Object.keys(values) as PreOrderField[]));
-    setAttempts((count) => count + 1);
+    if (!shop.web3formsKey) {
+      setStatus("accepted");
+      return;
+    }
+    setStatus("sending");
+    setStatus((await sendPreOrder(values, now, shop.web3formsKey)) ? "sent" : "failed");
   }
 
-  if (accepted) return <ThankYou id={id} values={values} onEdit={() => setAccepted(false)} />;
+  if (submittedAt && (status === "sent" || status === "accepted")) {
+    return (
+      <ThankYou
+        id={id}
+        values={values}
+        submittedAt={submittedAt}
+        sent={status === "sent"}
+        onEdit={() => setStatus("editing")}
+      />
+    );
+  }
 
   function textField(field: "name" | "phone") {
     const status: FieldStatus = !checked.has(field) ? "idle" : errors[field] ? "error" : "valid";
@@ -83,19 +118,23 @@ export function PreOrderForm({ id }: { id: string }) {
     };
   }
 
-  function select(field: "dishId" | "quantity" | "pickupTime", options: ReactNode) {
+  function select(field: "dishId" | "quantity" | "pickupDay" | "pickupTime", options: ReactNode) {
+    const error = checked.has(field) ? errors[field] : undefined;
+    const status: FieldStatus = error ? "error" : "idle";
     return (
-      <FormField id={fieldId(field)} label={fieldLabels[field]}>
+      <FormField id={fieldId(field)} label={fieldLabels[field]} status={status} message={error}>
         <select
           id={fieldId(field)}
           name={field}
           value={values[field]}
           onChange={(event) => update(field, event.target.value)}
-          className={`${controlStyles()} truncate pr-11`}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error && messageId(fieldId(field))}
+          className={`${controlStyles(status)} truncate pr-11`}
         >
           {options}
         </select>
-        <SelectChevron />
+        {!error && <SelectChevron />}
       </FormField>
     );
   }
@@ -141,6 +180,28 @@ export function PreOrderForm({ id }: { id: string }) {
         </div>
       )}
 
+      {submittedAt && status === "failed" && (
+        <div
+          ref={failure}
+          role="alert"
+          tabIndex={-1}
+          className="rounded-card border-2 border-tadka bg-cream p-6"
+        >
+          <h3 className="type-h3 text-tadka">We could not confirm your pre-order</h3>
+          <p className="mt-2 type-body">
+            Please try again, or{" "}
+            <TrackedAnchor
+              href={emailUrl(orderMessage(values, submittedAt))}
+              event="email_click"
+              className="underline underline-offset-4"
+            >
+              email us your order
+            </TrackedAnchor>
+            .
+          </p>
+        </div>
+      )}
+
       <FormField
         id={fieldId("name")}
         label={fieldLabels.name}
@@ -179,14 +240,28 @@ export function PreOrderForm({ id }: { id: string }) {
           quantities.map((quantity) => <option key={quantity}>{quantity}</option>),
         )}
         {select(
-          "pickupTime",
-          pickupTimes.map((time) => <option key={time}>{time}</option>),
+          "pickupDay",
+          pickupDays.map((day) => <option key={day}>{day}</option>),
         )}
       </div>
 
-      <button type="submit" className={buttonStyles("primary", "w-full")}>
-        Pre-Order
+      {select(
+        "pickupTime",
+        pickupTimes.map((time) => <option key={time}>{time}</option>),
+      )}
+
+      <button
+        type="submit"
+        disabled={status === "sending"}
+        className={buttonStyles("primary", "w-full")}
+      >
+        {status === "sending" ? "Sending…" : "Pre-Order"}
       </button>
+      {shop.web3formsKey && (
+        <p className="type-caption text-olive">
+          Your name, number and order are emailed to the shop through Web3Forms.
+        </p>
+      )}
     </form>
   );
 }
@@ -194,12 +269,14 @@ export function PreOrderForm({ id }: { id: string }) {
 interface ThankYouProps {
   id: string;
   values: PreOrderValues;
+  submittedAt: Date;
+  sent: boolean;
   onEdit: () => void;
 }
 
-function ThankYou({ id, values, onEdit }: ThankYouProps) {
+function ThankYou({ id, values, submittedAt, sent, onEdit }: ThankYouProps) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const message = orderMessage(values);
+  const message = orderMessage(values, submittedAt);
   const canOrder = getContactHref("whatsapp", message) !== null;
 
   useEffect(() => {
@@ -215,16 +292,20 @@ function ThankYou({ id, values, onEdit }: ThankYouProps) {
         Thank you!
       </h2>
       <p className="type-lead">
-        Your details look good, but nothing has been sent or charged.
-        {canOrder && " To confirm your plate, order on WhatsApp."}
+        {sent
+          ? "Your pre-order has been sent to the shop. Nothing has been charged."
+          : "Your details look good, but nothing has been sent or charged."}
+        {canOrder && !sent && " To confirm your plate, order on WhatsApp."}
+        {canOrder && sent && " You can also send it on WhatsApp."}
       </p>
+      <p className="type-label">Pick-up: {pickupLabel(values, submittedAt)}</p>
       {canOrder && <ContactButton action="whatsapp" label="Order on WhatsApp" message={message} />}
       <button
         type="button"
         onClick={onEdit}
         className="type-label text-coriander underline underline-offset-4"
       >
-        Change my details
+        {sent ? "Send another pre-order" : "Change my details"}
       </button>
     </div>
   );

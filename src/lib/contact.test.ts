@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { whatsappUrl } from "./contact";
+import { emailUrl, whatsappUrl } from "./contact";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -11,6 +11,14 @@ describe("whatsappUrl", () => {
   it("keeps digits only and encodes the message", () => {
     expect(whatsappUrl("+910000000000", "2 x Poha & Halwa")).toBe(
       "https://wa.me/910000000000?text=2+x+Poha+%26+Halwa",
+    );
+  });
+});
+
+describe("emailUrl", () => {
+  it("writes spaces as %20, which mail apps can read", () => {
+    expect(emailUrl("2 x Poha & Halwa")).toBe(
+      "mailto:theaslipohawala@gmail.com?subject=Pre-Order&body=2%20x%20Poha%20%26%20Halwa",
     );
   });
 });
